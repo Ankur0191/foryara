@@ -179,3 +179,109 @@ button:active { transform: scale(.975); }
 @media (prefers-reduced-motion: reduce) {
   .ambientHeart, .clickHeart { animation: none !important; }
 }
+
+
+/* Arabic sealed-letter experience: fixed viewport, no long-page scrolling. */
+html, body { min-height: 100%; overflow: hidden; }
+.letterExperience {
+  min-height: 100svh; height: 100svh; overflow: hidden; position: relative;
+  display: flex; flex-direction: column; color: #f8e9e4;
+  background: radial-gradient(ellipse at 50% 38%, #603044 0%, #2a1725 54%, #130e17 100%);
+  font-family: "Amiri", Georgia, serif;
+}
+.letterTopbar {
+  position: absolute; z-index: 30; top: 0; right: 0; left: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px clamp(18px,5vw,64px); direction: rtl;
+}
+.brandArabic { font: 700 20px "Amiri",serif; color: #f0c5c4; }
+.letterTopbar .sound { font-family: "Amiri",serif; font-size: 14px; letter-spacing: 0; }
+.envelopeScreen, .bookScreen {
+  min-height: 100svh; height: 100svh; width: 100%; display: grid; place-items: center;
+  padding: 90px 18px 56px; position: relative;
+}
+.envelopeIntro { text-align: center; width: min(620px,100%); animation: letterArrive 1s both; }
+.tinyKicker, .pageTag { color: #d9b88f; font-size: 14px; letter-spacing: .12em; margin-bottom: 20px; }
+.envelopeIntro h1 { font: 400 clamp(40px,7vw,76px)/1.35 "Amiri",serif; margin: 0; }
+.envelopeIntro h1 em, .pageStage h2 em { color: #f0b3bd; font-style: normal; }
+.envelopeIntro p { color: #e6c9c6; font-size: 20px; margin: 12px 0 30px; }
+.envelopeButton {
+  width: min(330px,78vw); height: 215px; position: relative; border: 0; background: transparent;
+  margin: 12px auto 22px; display: block; perspective: 900px; filter: drop-shadow(0 24px 35px #09060b88);
+}
+.envelopeBack { position: absolute; inset: 22px 0 0; border-radius: 8px; background: linear-gradient(145deg,#e9c9bd,#b9827e); clip-path: polygon(0 0,100% 0,100% 100%,0 100%); }
+.letterPeek { position: absolute; z-index: 1; left: 9%; right: 9%; top: 0; height: 165px; padding-top: 30px; background: #f8e9dd; color: #844653; font: 700 25px "Amiri",serif; transition: transform 1s cubic-bezier(.2,.8,.2,1); }
+.envelopeFlap { position: absolute; z-index: 3; inset: 22px 0 auto; height: 125px; background: #d6a69b; clip-path: polygon(0 0,100% 0,50% 100%); transform-origin: top; transition: transform .9s ease; }
+.waxSeal { position: absolute; z-index: 4; top: 90px; left: 50%; transform: translateX(-50%); width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; color: #f9d8d1; font-size: 27px; background: radial-gradient(circle at 35% 30%,#c96b76,#782b40 72%); border: 2px solid #e4a2a0; box-shadow: 0 5px 18px #45132399; transition: opacity .4s, transform .5s; }
+.envelopeButton:hover .waxSeal { transform: translateX(-50%) scale(1.1) rotate(-8deg); }
+.envelopeButton:hover .letterPeek { transform: translateY(-12px); }
+.openPrompt { color: #d8b9b5; font-size: 15px; animation: promptPulse 2.5s infinite; }
+@keyframes promptPulse { 50% { opacity: .55; } }
+.bookFrame {
+  width: min(820px,100%); height: min(690px,calc(100svh - 150px)); min-height: 430px;
+  display: flex; flex-direction: column; padding: clamp(18px,3vw,34px) clamp(18px,5vw,58px) 18px;
+  border: 1px solid #e8c4b83d; background: linear-gradient(145deg,#fff8f00d,#fff8f005);
+  box-shadow: 0 28px 100px #08060c66, inset 0 0 70px #f5d8d20a; backdrop-filter: blur(12px);
+  border-radius: 5px 18px 18px 5px; position: relative;
+}
+.bookFrame::before { content:""; position:absolute; right:0; top:0; bottom:0; width:5px; background:linear-gradient(#d7b58b,#8e5360,#d7b58b); opacity:.65; }
+.bookMeta { display:flex; justify-content:space-between; color:#d4b9ae; font-size:13px; }
+.progressTrack { height:2px; background:#ffffff20; margin-top:14px; overflow:hidden; }
+.progressTrack span { display:block; height:100%; background:#e5aab0; transition:width .5s ease; }
+.pageStage { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:18px 0; animation:pageTurn .55s cubic-bezier(.2,.75,.25,1) both; overflow-y:auto; }
+@keyframes pageTurn { from { opacity:0; transform:translateX(-22px) rotateY(-4deg); } to { opacity:1; transform:none; } }
+.pageOrnament { color:#d7b789; font-size:28px; margin-bottom:7px; }
+.pageTag { margin-bottom:12px; }
+.pageStage h2 { font:400 clamp(34px,5.3vw,58px)/1.35 "Amiri",serif; margin:0 0 18px; }
+.pageBody { max-width:610px; color:#ead8d3; font:400 clamp(19px,2.3vw,24px)/2 "Amiri",serif; margin:0 auto; }
+.pageNote { color:#d5adab; font-size:15px; margin-top:22px; }
+.reasonNest { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:min(650px,100%); margin:18px auto 0; }
+.reasonTile { min-height:110px; padding:12px 8px; border:1px solid #e8c5bc40; background:#ffffff09; color:#f4e5df; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-family:"Amiri",serif; transition:.3s; }
+.reasonTile span { color:#f0b6c0; font-size:23px; }
+.reasonTile strong { font-size:17px; }
+.reasonTile small { font-size:13px; line-height:1.5; color:#d8c0bc; }
+.reasonTile.selected { background:#a4516540; border-color:#e9aab4; transform:translateY(-4px); }
+.pageControls { display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid #ffffff20; padding-top:16px; direction:rtl; }
+.pageControls > button { border:1px solid #e4b6b45c; background:#ffffff0b; color:#f6e7e2; border-radius:99px; padding:9px 18px; font:16px "Amiri",serif; transition:.25s; }
+.pageControls > button:hover:not(:disabled) { background:#a34e6255; border-color:#e9aab4; }
+.pageControls > button:disabled { opacity:.25; cursor:not-allowed; }
+.pageControls .nextPage { background:#8e4354a8; }
+.pageDots { display:flex; align-items:center; gap:8px; }
+.pageDots button { width:7px; height:7px; padding:0; border:0; border-radius:50%; background:#ffffff4d; }
+.pageDots button.active { width:22px; border-radius:8px; background:#e8aab2; }
+.swipeHint { text-align:center; color:#b99c9c; font-size:12px; padding-top:9px; }
+.finalHeart { margin-top:16px; width:52px; height:52px; border-radius:50%; color:#f2bbc4; border:1px solid #e8aab6; background:#a34e624d; font-size:27px; transition:.35s; }
+.finalHeart.opened { background:#a34e62; box-shadow:0 0 0 12px #e6a0ad17,0 0 35px #ed9bad66; transform:scale(1.08); }
+.finalWhisper { color:#f4c4c7; font:20px/1.8 "Amiri",serif; margin:8px 0 0; animation:letterArrive .5s both; }
+.arabicFooter { text-align:center; position:absolute; bottom:12px; left:0; right:0; color:#b99b9d; font:14px "Amiri",serif; pointer-events:none; }
+.letterExperience .ambient { z-index:0; }
+.letterExperience > *:not(.ambient):not(.clickHeartLayer) { z-index:1; }
+.letterExperience .clickHeartLayer { z-index:60; }
+@keyframes letterArrive { from { opacity:0; transform:translateY(16px) scale(.98); } to { opacity:1; transform:none; } }
+@media(max-width:600px) {
+  .letterTopbar { padding:14px 16px; }
+  .brandArabic { font-size:17px; }
+  .letterTopbar .sound { padding:8px 10px; font-size:12px; }
+  .envelopeScreen,.bookScreen { padding:78px 13px 45px; }
+  .bookFrame { height:calc(100svh - 130px); min-height:0; padding:16px 17px 12px; }
+  .pageStage h2 { font-size:34px; }
+  .pageBody { font-size:18px; line-height:1.9; }
+  .pageNote { margin-top:14px; font-size:13px; }
+  .reasonNest { gap:6px; }
+  .reasonTile { min-height:105px; padding:8px 4px; }
+  .reasonTile strong { font-size:15px; }
+  .reasonTile small { font-size:12px; }
+  .pageControls > button { padding:7px 12px; font-size:14px; }
+  .pageDots { gap:5px; }
+  .pageDots button { width:5px; height:5px; }
+  .pageDots button.active { width:15px; }
+  .swipeHint { font-size:11px; }
+}
+@media(max-height:650px) {
+  .bookFrame { height:calc(100svh - 105px); min-height:0; padding-top:12px; }
+  .pageStage h2 { font-size:30px; margin-bottom:10px; }
+  .pageBody { font-size:17px; line-height:1.65; }
+  .pageNote { margin-top:10px; }
+  .reasonTile { min-height:80px; }
+  .arabicFooter { display:none; }
+}
