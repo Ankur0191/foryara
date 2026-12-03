@@ -119,3 +119,63 @@ footer { text-align: center; padding: 25px; color: #a98e91; font-size: 10px; let
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+
+/* A little extra romance: tiny hearts drift in the background and bloom wherever she taps. */
+.ambientHeart {
+  position: absolute;
+  color: #f1b8c2;
+  opacity: 0;
+  text-shadow: 0 0 18px #f0a8b8a8;
+  animation: ambientHeartDrift 22s ease-in-out infinite;
+  user-select: none;
+}
+@keyframes ambientHeartDrift {
+  0%, 100% { opacity: 0; transform: translate3d(0, 18px, 0) rotate(-12deg) scale(.7); }
+  18%, 78% { opacity: .32; }
+  50% { opacity: .18; transform: translate3d(18px, -38px, 0) rotate(13deg) scale(1.12); }
+}
+.clickHeartLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+.clickHeart {
+  position: absolute;
+  display: block;
+  color: #ffc2cd;
+  line-height: 1;
+  opacity: 0;
+  text-shadow: 0 0 12px #ed92a8a8, 0 0 28px #d36b8c66;
+  transform: translate(-50%, -50%) scale(.25);
+  animation: clickHeartFloat 1.18s cubic-bezier(.16,.72,.25,1) var(--heart-delay) both;
+  will-change: transform, opacity;
+}
+@keyframes clickHeartFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.25) rotate(0deg);
+  }
+  14% {
+    opacity: .98;
+    transform: translate(-50%, -50%) scale(1.12) rotate(-8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+      calc(-50% + var(--heart-dx)),
+      calc(-50% + var(--heart-dy))
+    ) scale(.18) rotate(var(--heart-rotate));
+  }
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+button:active { transform: scale(.975); }
+.reason:focus-visible, .heartButton:focus-visible, .begin:focus-visible, .sound:focus-visible, .brand:focus-visible {
+  outline: 1px solid #f0b4bf;
+  outline-offset: 5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambientHeart, .clickHeart { animation: none !important; }
+}
