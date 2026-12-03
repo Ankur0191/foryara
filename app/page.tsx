@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
 const reasons = [
   {
@@ -20,12 +21,35 @@ const reasons = [
   },
 ];
 
+type FloatingHeart = {
+  id: number;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  rotate: number;
+  size: number;
+  delay: number;
+  glyph: string;
+};
+
+const ambientHearts = [
+  { left: "8%", top: "17%", delay: "0s", duration: "19s", size: 13 },
+  { left: "18%", top: "67%", delay: "-7s", duration: "23s", size: 10 },
+  { left: "79%", top: "21%", delay: "-11s", duration: "21s", size: 15 },
+  { left: "91%", top: "58%", delay: "-4s", duration: "25s", size: 11 },
+  { left: "61%", top: "83%", delay: "-15s", duration: "22s", size: 9 },
+  { left: "37%", top: "8%", delay: "-9s", duration: "24s", size: 12 },
+];
+
 export default function Home() {
   const [openReason, setOpenReason] = useState<number | null>(null);
   const [finalOpen, setFinalOpen] = useState(false);
   const [musicState, setMusicState] = useState<"off" | "on" | "unavailable">("off");
   const [petalBurst, setPetalBurst] = useState(0);
+  const [clickHearts, setClickHearts] = useState<FloatingHeart[]>([]);
   const musicRef = useRef<HTMLAudioElement>(null);
+  const particleId = useRef(0);
 
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>(".reveal");
@@ -42,6 +66,36 @@ export default function Home() {
     );
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("[data-no-heart-burst]")) return;
+
+      const count = 7;
+      const burst: FloatingHeart[] = Array.from({ length: count }, (_, index) => {
+        const angle = (Math.PI * 2 * index) / count + Math.random() * 0.45;
+        const distance = 34 + Math.random() * 78;
+        const id = ++particleId.current;
+        return {
+          id,
+          x: event.clientX,
+          y: event.clientY,
+          dx: Math.cos(angle) * distance,
+          dy: Math.sin(angle) * distance - 24,
+          rotate: Math.round(Math.random() * 65 - 32),
+          size: 12 + Math.random() * 13,
+          delay: Math.random() * 90,
+          glyph: Math.random() > 0.24 ? "♥" : "♡",
+        };
+      });
+
+      setClickHearts((current) => [...current.slice(-55), ...burst]);
+    };
+
+    document.addEventListener("click", handleClick);
+    return () => document.removeEventListener("click", handleClick);
   }, []);
 
   useEffect(() => {
@@ -76,6 +130,46 @@ export default function Home() {
       <div className="ambient" aria-hidden="true">
         <div className="orb orbOne" />
         <div className="orb orbTwo" />
+        {ambientHearts.map((heart, index) => (
+          <span
+            className="ambientHeart"
+            key={index}
+            style={{
+              left: heart.left,
+              top: heart.top,
+              animationDelay: heart.delay,
+              animationDuration: heart.duration,
+              fontSize: heart.size,
+            }}
+          >
+            {index % 2 === 0 ? "♡" : "♥"}
+          </span>
+        ))}
+      </div>
+
+      <div className="clickHeartLayer" aria-hidden="true">
+        {clickHearts.map((heart) => (
+          <span
+            className="clickHeart"
+            key={heart.id}
+            onAnimationEnd={() =>
+              setClickHearts((current) => current.filter((item) => item.id !== heart.id))
+            }
+            style={
+              {
+                left: heart.x,
+                top: heart.y,
+                "--heart-dx": `${heart.dx}px`,
+                "--heart-dy": `${heart.dy}px`,
+                "--heart-rotate": `${heart.rotate}deg`,
+                "--heart-delay": `${heart.delay}ms`,
+                fontSize: heart.size,
+              } as CSSProperties
+            }
+          >
+            {heart.glyph}
+          </span>
+        ))}
       </div>
 
       <header className="topbar">
@@ -249,7 +343,7 @@ export default function Home() {
                     animationDuration: `${5 + (index % 5)}s`,
                   }}
                 >
-                  {index % 2 === 0 ? "♥" : "✧"}
+                  {index % 2 === 0 ? "♥" : "♡"}
                 </span>
               ))}
             </div>
